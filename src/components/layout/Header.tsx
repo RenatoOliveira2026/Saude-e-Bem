@@ -67,11 +67,11 @@ export function Header({ user, isAdmin = false }: HeaderProps) {
           )}
           aria-hidden
         />
-        <div className="mx-auto flex min-h-16 max-w-[var(--container-max)] items-center justify-between gap-4 px-[var(--container-px)] md:min-h-[4.5rem] lg:min-h-20">
+        <div className="mx-auto flex min-h-16 max-w-[var(--container-max)] items-center justify-between gap-3 px-[var(--container-px)] md:min-h-[4.5rem] lg:min-h-20">
           <LogoHeader className="shrink-0" />
 
           <nav
-            className="hidden items-center gap-1 xl:flex"
+            className="hidden items-center gap-0.5 xl:flex"
             aria-label="Navegação principal"
           >
             {mainNav.map((item) => (
@@ -79,7 +79,7 @@ export function Header({ user, isAdmin = false }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "whitespace-nowrap rounded-full px-3 py-2 font-heading text-sm font-medium transition-colors duration-200",
+                  "whitespace-nowrap rounded-full px-2 py-2 font-heading text-sm font-medium transition-colors duration-200",
                   isActive(item.href)
                     ? "bg-sage-muted text-forest"
                     : "text-graphite hover:bg-sage-muted/60 hover:text-forest",

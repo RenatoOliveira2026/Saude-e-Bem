@@ -1,0 +1,297 @@
+/**
+ * Receitas em vídeo (seção /receitas).
+ *
+ * Os vídeos são do canal oficial do Panelinha (Rita Lobo) no YouTube e são
+ * apenas INCORPORADOS (player do YouTube, sem baixar nem republicar o vídeo):
+ * a visualização conta para o canal de origem e o crédito aparece em cada
+ * página. Os textos são nossos e não reproduzem a receita do vídeo.
+ *
+ * Para incluir uma receita: confira se o vídeo permite incorporação (no
+ * YouTube, "Compartilhar" > "Incorporar"), copie o ID da URL
+ * (youtube.com/watch?v=ID) e escreva um resumo próprio.
+ */
+
+export interface RecipeSource {
+  name: string;
+  channelUrl: string;
+}
+
+export type RecipeCategory =
+  | "Leguminosas"
+  | "Legumes e verduras"
+  | "Sopas"
+  | "Proteínas"
+  | "Aproveitamento";
+
+export interface RecipeLink {
+  label: string;
+  href: string;
+}
+
+export interface Recipe {
+  slug: string;
+  title: string;
+  youtubeId: string;
+  category: RecipeCategory;
+  /** Uma frase para cards e SEO. */
+  summary: string;
+  /** Por que entra numa alimentação saudável (texto próprio). */
+  whyHealthy: string[];
+  /** Dica prática curta. */
+  tip: string;
+  related: RecipeLink[];
+  source: RecipeSource;
+}
+
+export const PANELINHA: RecipeSource = {
+  name: "Panelinha (Rita Lobo)",
+  channelUrl: "https://www.youtube.com/user/sitepanelinha",
+};
+
+export const RECIPE_CATEGORIES: RecipeCategory[] = [
+  "Leguminosas",
+  "Legumes e verduras",
+  "Sopas",
+  "Proteínas",
+  "Aproveitamento",
+];
+
+export const recipes: Recipe[] = [
+  {
+    slug: "como-cozinhar-feijao",
+    title: "Como cozinhar feijão",
+    youtubeId: "goF2OYcKDgA",
+    category: "Leguminosas",
+    summary:
+      "O passo a passo para preparar feijão em casa, a base do prato-feito brasileiro.",
+    whyHealthy: [
+      "Feijão é fonte de fibras, proteína vegetal e ferro.",
+      "Arroz com feijão forma uma combinação completa de proteínas e é a base da alimentação recomendada pelo Guia Alimentar para a População Brasileira.",
+      "As fibras ajudam o intestino a funcionar e dão saciedade por mais tempo.",
+    ],
+    tip: "Cozinhe uma quantidade maior e congele em porções: o feijão da semana fica pronto.",
+    related: [
+      { label: "Protocolo Saúde Intestinal", href: "/protocolos/saude-intestinal" },
+      { label: "Como congelar feijão", href: "/receitas/como-congelar-feijao" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "como-temperar-feijao",
+    title: "Como temperar feijão",
+    youtubeId: "BvhXhlL6KPE",
+    category: "Leguminosas",
+    summary:
+      "Como dar sabor ao feijão com temperos naturais, sem depender de caldos prontos.",
+    whyHealthy: [
+      "Temperar com alho, cebola e ervas reduz a necessidade de sal e de caldos industrializados, que costumam ter muito sódio.",
+      "Menos sódio ajuda a manter a pressão arterial sob controle.",
+    ],
+    tip: "Troque o tablete de caldo por cebola, alho e uma folha de louro.",
+    related: [
+      { label: "Pressão arterial: prevenção no dia a dia", href: "/blog/pressao-arterial-prevencao" },
+      { label: "Como cozinhar feijão", href: "/receitas/como-cozinhar-feijao" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "como-congelar-feijao",
+    title: "Como congelar feijão",
+    youtubeId: "JO0dIbtI2to",
+    category: "Aproveitamento",
+    summary:
+      "Como congelar feijão em porções para ter comida de verdade pronta durante a semana.",
+    whyHealthy: [
+      "Ter feijão pronto no congelador facilita trocar ultraprocessados por comida feita em casa nos dias corridos.",
+      "Planejar a semana é um dos hábitos que mais ajudam a manter uma alimentação equilibrada.",
+    ],
+    tip: "Congele em potes do tamanho de uma refeição e anote a data na tampa.",
+    related: [
+      { label: "Como criar hábitos saudáveis que duram", href: "/blog/como-criar-habitos-saudaveis" },
+      { label: "Sopa de feijão", href: "/receitas/sopa-de-feijao" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "sopa-de-feijao",
+    title: "Sopa de feijão com a sobra do feijão",
+    youtubeId: "soRdOVJvbDs",
+    category: "Sopas",
+    summary:
+      "Como transformar a sobra do feijão já temperado em uma sopa nova.",
+    whyHealthy: [
+      "Aproveitar sobras evita desperdício e garante uma refeição nutritiva com pouco esforço.",
+      "Sopas com leguminosas são uma forma fácil de aumentar o consumo de fibras.",
+    ],
+    tip: "Acrescente legumes picados para deixar a sopa mais completa.",
+    related: [
+      { label: "Como incrementar a sopa", href: "/receitas/como-incrementar-a-sopa" },
+      { label: "Protocolo Saúde Intestinal", href: "/protocolos/saude-intestinal" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "como-incrementar-a-sopa",
+    title: "Como incrementar a sopa",
+    youtubeId: "cN2tqTTD9AA",
+    category: "Sopas",
+    summary:
+      "Ideias para deixar a sopa mais gostosa e nutritiva com o que você tem em casa.",
+    whyHealthy: [
+      "Sopas permitem combinar vários legumes numa refeição só, o que aumenta a variedade de vitaminas e minerais.",
+      "Uma sopa caprichada pode ser um jantar leve e que sustenta.",
+    ],
+    tip: "Uma colher de grão-de-bico ou lentilha já deixa a sopa mais nutritiva.",
+    related: [
+      { label: "Sopa de feijão", href: "/receitas/sopa-de-feijao" },
+      { label: "Protocolo Emagrecimento Saudável", href: "/protocolos/emagrecimento-saudavel" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "legumes-assados",
+    title: "Como preparar legumes assados",
+    youtubeId: "cq2-XA6qLWY",
+    category: "Legumes e verduras",
+    summary:
+      "O passo a passo dos legumes assados, um acompanhamento simples para qualquer refeição.",
+    whyHealthy: [
+      "Legumes são fonte de fibras, vitaminas e minerais e devem estar presentes no almoço e no jantar.",
+      "Assar realça o sabor natural e ajuda quem tem dificuldade de comer legumes.",
+    ],
+    tip: "Asse uma assadeira grande no domingo e use os legumes em saladas e marmitas.",
+    related: [
+      { label: "Como refogar legumes", href: "/receitas/como-refogar-legumes" },
+      { label: "Guia gratuito: 10 hábitos em 30 dias", href: "/guia-30-dias" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "como-refogar-legumes",
+    title: "Como refogar legumes",
+    youtubeId: "gIeJRFP73II",
+    category: "Legumes e verduras",
+    summary:
+      "Como refogar legumes do dia a dia, como o chuchu, e deixá-los saborosos.",
+    whyHealthy: [
+      "Refogar é rápido e mantém a textura e boa parte dos nutrientes dos legumes.",
+      "Legumes baratos e da estação ajudam a comer bem gastando menos.",
+    ],
+    tip: "Corte os legumes em pedaços do mesmo tamanho para cozinharem por igual.",
+    related: [
+      { label: "Legumes assados", href: "/receitas/legumes-assados" },
+      { label: "Protocolo Energia Diária", href: "/protocolos/energia-diaria" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "macarrao-mais-saudavel",
+    title: "Macarrão mais saudável",
+    youtubeId: "Xvyx6X2mTII",
+    category: "Legumes e verduras",
+    summary:
+      "Uma forma fácil de deixar o macarrão mais equilibrado, com mais legumes no prato.",
+    whyHealthy: [
+      "Aumentar a porção de legumes e reduzir a de massa deixa o prato mais leve e com mais fibras.",
+      "Fibras ajudam a controlar a glicose depois da refeição.",
+    ],
+    tip: "Metade do prato com legumes é uma regra simples que funciona em qualquer receita.",
+    related: [
+      { label: "Protocolo Emagrecimento Saudável", href: "/protocolos/emagrecimento-saudavel" },
+      { label: "Legumes assados", href: "/receitas/legumes-assados" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "grao-de-bico-ensopado",
+    title: "Grão-de-bico ensopado na panela de pressão",
+    youtubeId: "1U6WGC5k1JI",
+    category: "Leguminosas",
+    summary:
+      "Grão-de-bico ensopado feito na panela de pressão, com grão macio e caldo encorpado.",
+    whyHealthy: [
+      "Grão-de-bico tem proteína vegetal e fibras, uma boa alternativa para variar as leguminosas.",
+      "Ajuda a montar refeições que saciam com menos carne.",
+    ],
+    tip: "Deixe o grão-de-bico de molho na véspera: cozinha mais rápido.",
+    related: [
+      { label: "Calculadora de proteína diária", href: "/ferramentas/proteina-diaria" },
+      { label: "Como cozinhar feijão", href: "/receitas/como-cozinhar-feijao" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "omelete-perfeita",
+    title: "Como fazer a omelete perfeita",
+    youtubeId: "U5fgmzpRw3Q",
+    category: "Proteínas",
+    summary:
+      "A técnica para uma omelete macia, pronta em poucos minutos.",
+    whyHealthy: [
+      "Ovos são uma fonte prática e barata de proteína de boa qualidade.",
+      "Distribuir proteína ao longo do dia ajuda a preservar a massa muscular, principalmente depois dos 50.",
+    ],
+    tip: "Recheie com legumes que sobraram da véspera para uma refeição completa.",
+    related: [
+      { label: "Calculadora de proteína diária", href: "/ferramentas/proteina-diaria" },
+      { label: "Rotina da manhã com mais disposição", href: "/blog/habitos-matinais-saudaveis" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "carne-de-panela-desfiada",
+    title: "Carne de panela desfiada",
+    youtubeId: "XgsDd7FvviQ",
+    category: "Proteínas",
+    summary:
+      "Uma carne de panela versátil, que acompanha arroz e feijão e vira recheio de sanduíche.",
+    whyHealthy: [
+      "Preparar a carne em casa evita embutidos e produtos ultraprocessados, ricos em sódio e aditivos.",
+      "Uma receita que rende várias refeições facilita manter a comida caseira na semana.",
+    ],
+    tip: "Congele em porções e use a mesma carne em pratos diferentes ao longo da semana.",
+    related: [
+      { label: "Calculadora de proteína diária", href: "/ferramentas/proteina-diaria" },
+      { label: "Como congelar feijão", href: "/receitas/como-congelar-feijao" },
+    ],
+    source: PANELINHA,
+  },
+  {
+    slug: "arroz-frito-com-sobras",
+    title: "Arroz frito para aproveitar a sobra",
+    youtubeId: "sN0Kkx-o2Nk",
+    category: "Aproveitamento",
+    summary:
+      "Como transformar aquele restinho de arroz em um prato novo e completo.",
+    whyHealthy: [
+      "Aproveitar sobras reduz o desperdício e economiza tempo na cozinha.",
+      "Com legumes e ovo, o arroz vira uma refeição equilibrada em poucos minutos.",
+    ],
+    tip: "Junte legumes picados e um ovo para equilibrar o prato.",
+    related: [
+      { label: "Omelete perfeita", href: "/receitas/omelete-perfeita" },
+      { label: "Como refogar legumes", href: "/receitas/como-refogar-legumes" },
+    ],
+    source: PANELINHA,
+  },
+];
+
+export function getRecipes(): Recipe[] {
+  return recipes;
+}
+
+export function getRecipeBySlug(slug: string): Recipe | undefined {
+  return recipes.find((recipe) => recipe.slug === slug);
+}
+
+export function getRecipeSlugs(): string[] {
+  return recipes.map((recipe) => recipe.slug);
+}
+
+export function youtubeThumbnail(id: string): string {
+  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+}
+
+export function youtubeWatchUrl(id: string): string {
+  return `https://www.youtube.com/watch?v=${id}`;
+}

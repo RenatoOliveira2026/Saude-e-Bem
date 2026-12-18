@@ -9,6 +9,7 @@ import { fetchMarketplaceSlugs } from "@/lib/marketplace/marketplace.service";
 import { fetchActiveAffiliateSlugs } from "@/lib/supabase/services/affiliates.public";
 import { getContentEngineLibraryCatalog } from "@/lib/content-engine/mappers";
 import type { MetadataRoute } from "next";
+import { getRecipeSlugs } from "@/lib/data/recipes";
 
 const STATIC_SITEMAP_PATHS = [
   routes.home,
@@ -17,6 +18,7 @@ const STATIC_SITEMAP_PATHS = [
   routes.marketplace,
   routes.protocolos,
   routes.ferramentas,
+  routes.receitas,
   routes.recomendados,
   routes.clube,
   routes.assinar,
@@ -80,6 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...validProtocols.map((slug) => url(routes.protocolo(slug))),
       ...validTools.map((slug) => url(routes.ferramenta(slug))),
       ...validAffiliates.map((slug) => url(routes.recomendado(slug))),
+      ...getRecipeSlugs().map((slug) => url(routes.receita(slug))),
     ];
   } catch (error) {
     console.error("[sitemap] Falha ao gerar URLs dinâmicas — retornando rotas estáticas.", error);

@@ -1,4 +1,6 @@
 import { AffiliateDetailView } from "@/components/affiliates/AffiliateDetailView";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getAffiliateRatingSummary, getMyAffiliateRating } from "@/lib/affiliates/ratings";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLdScript } from "@/components/seo/JsonLd";
 import {
@@ -51,6 +53,11 @@ export default async function RecomendadoDetailPage({ params }: PageProps) {
   );
 
   const path = routes.recomendado(slug);
+  const [ratingSummary, myRating, user] = await Promise.all([
+    getAffiliateRatingSummary(product.id),
+    getMyAffiliateRating(product.id),
+    getCurrentUser(),
+  ]);
 
   return (
     <>
@@ -80,7 +87,13 @@ export default async function RecomendadoDetailPage({ params }: PageProps) {
           { label: product.title },
         ]}
       />
-      <AffiliateDetailView product={product} relatedProducts={relatedProducts} />
+      <AffiliateDetailView
+        product={product}
+        relatedProducts={relatedProducts}
+        ratingSummary={ratingSummary}
+        myRating={myRating}
+        isLoggedIn={Boolean(user)}
+      />
     </>
   );
 }

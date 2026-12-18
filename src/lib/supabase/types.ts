@@ -196,6 +196,21 @@ type UserMembershipRow = {
   created_at: string;
 };
 
+type AffiliateRatingRow = {
+  id: string;
+  affiliate_link_id: string;
+  user_id: string;
+  rating: number;
+  created_at: string;
+  updated_at: string;
+};
+
+type AffiliateRatingSummaryRow = {
+  affiliate_link_id: string;
+  ratings_count: number;
+  average_rating: number;
+};
+
 type AffiliateLinkRow = {
   id: string;
   title: string;
@@ -805,6 +820,12 @@ export interface Database {
         Update: Partial<AffiliateLinkRow>;
         Relationships: [];
       };
+      affiliate_ratings: {
+        Row: AffiliateRatingRow;
+        Insert: { affiliate_link_id: string; rating: number; user_id?: string; updated_at?: string };
+        Update: Partial<Pick<AffiliateRatingRow, "rating" | "updated_at">>;
+        Relationships: [];
+      };
       membership_plans: {
         Row: MembershipPlanRow;
         Insert: Partial<MembershipPlanRow> & { name: string; slug: string };
@@ -1146,6 +1167,8 @@ export interface Database {
       articles_public: { Row: ArticleRow; Relationships: [] };
       protocols_public: { Row: ProtocolRow; Relationships: [] };
       ebooks_public: { Row: EbookRow; Relationships: [] };
+      /** Migração 056: média e quantidade de notas por produto. */
+      affiliate_rating_summary: { Row: AffiliateRatingSummaryRow; Relationships: [] };
     };
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };

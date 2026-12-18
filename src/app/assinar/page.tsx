@@ -15,7 +15,9 @@ import {
   ASSINAR_PAGE_TITLE,
   assinarCheckoutFaqs,
 } from "@/lib/conversion/assinar-content";
+import { createPaymentsAdminClient } from "@/lib/payments/admin-client";
 import { isMercadoPagoConfigured, isRealCheckoutEnabled } from "@/lib/payments/config";
+import { isTrialEligible, isTrialEnabled, TRIAL_DAYS } from "@/lib/payments/trial";
 import {
   formatPlanPriceLabel,
   PREMIUM_ANNUAL_PLAN,
@@ -48,12 +50,18 @@ export default async function AssinarPage({ searchParams }: PageProps) {
 
   const user = await getCurrentUser();
   let billingComplete = false;
+  // Visitante vê a oferta; logado só vê se ainda não usou (nunca assinou).
+  let trialEligible = isTrialEnabled();
   if (user) {
     const userProfile = await getUserProfile(user.id);
     billingComplete = isBillingProfileComplete(userProfile.profile);
+    const admin = createPaymentsAdminClient();
+    trialEligible = admin ? await isTrialEligible(admin, user.id) : false;
   }
 
-  const heroDescription = `Plano mensal ${formatPlanPriceLabel(PREMIUM_MONTHLY_PLAN)} ou anual ${formatPlanPriceLabel(PREMIUM_ANNUAL_PLAN)}. PIX, cartão ou boleto via Mercado Pago — acesso imediato ao Premium após confirmação.`;
+  const heroDescription = trialEligible
+    ? `Experimente ${TRIAL_DAYS} dias grátis no plano mensal com cartão e só depois pague ${formatPlanPriceLabel(PREMIUM_MONTHLY_PLAN)}. Ou escolha o anual por ${formatPlanPriceLabel(PREMIUM_ANNUAL_PLAN)}. Cancele quando quiser.`
+    : `Plano mensal ${formatPlanPriceLabel(PREMIUM_MONTHLY_PLAN)} ou anual ${formatPlanPriceLabel(PREMIUM_ANNUAL_PLAN)}. PIX, cartão ou boleto via Mercado Pago — acesso imediato ao Premium após confirmação.`;
 
   return (
     <>
@@ -105,6 +113,7 @@ export default async function AssinarPage({ searchParams }: PageProps) {
               billingComplete={billingComplete}
               isLoggedIn={Boolean(user)}
               returnPath={returnPath}
+              trialEligible={trialEligible}
             />
           </Suspense>
         </Container>

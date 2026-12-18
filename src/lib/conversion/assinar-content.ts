@@ -6,6 +6,11 @@ export const ASSINAR_PAGE_DESCRIPTION =
 
 export const assinarCheckoutFaqs = [
   {
+    question: "Como funcionam os 7 dias grátis?",
+    answer:
+      "Vale para quem nunca assinou, no plano mensal com cartão de crédito. Você cadastra o cartão no Mercado Pago, usa o Premium completo por 7 dias e a primeira cobrança de R$ 19,90 só acontece no fim do teste. Se cancelar antes em Minha Assinatura, não paga nada. PIX, boleto e plano anual não têm teste grátis.",
+  },
+  {
     question: "Quando meu Premium é ativado?",
     answer:
       "No PIX, em poucos minutos após a confirmação do pagamento. No cartão, a ativação é imediata. No boleto, após a compensação bancária — você acompanha o status em Minha Assinatura.",

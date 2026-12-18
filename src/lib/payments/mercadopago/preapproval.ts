@@ -1,5 +1,6 @@
 import { getSiteUrl, isMercadoPagoConfigured } from "../config";
 import type { BillingPlan } from "../plans";
+import { addTrialDays } from "../trial";
 import { MP_API_BASE } from "./client";
 
 export interface PreapprovalInput {
@@ -7,6 +8,8 @@ export interface PreapprovalInput {
   payerEmail: string;
   plan: BillingPlan;
   userId: string;
+  /** Dias de teste grátis: a primeira cobrança fica para depois deles. */
+  trialDays?: number;
 }
 
 export interface PreapprovalResult {
@@ -40,6 +43,7 @@ export async function createMercadoPagoPreapproval(
 
   const siteUrl = getSiteUrl();
   const amount = input.plan.amountCents / 100;
+  const trialDays = input.trialDays && input.trialDays > 0 ? input.trialDays : 0;
 
   const body = {
     reason: input.plan.name,
@@ -50,6 +54,11 @@ export async function createMercadoPagoPreapproval(
       frequency_type: "months",
       transaction_amount: amount,
       currency_id: input.plan.currency,
+      // Teste grátis: o Mercado Pago só começa a cobrar nesta data. O cartão
+      // é cadastrado agora, na tela do Mercado Pago.
+      ...(trialDays > 0
+        ? { start_date: addTrialDays(new Date(), trialDays).toISOString() }
+        : {}),
     },
     back_url: `${siteUrl}/minha-assinatura?status=success&reference=${encodeURIComponent(input.externalReference)}`,
     notification_url: `${siteUrl}/api/payments/webhook`,

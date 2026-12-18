@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { createPaymentsAdminClient } from "../admin-client";
 import { withFounderPrice } from "../founder";
 import { getCheckoutPlan } from "../plans";
+import { isTrialEligible, planSupportsTrial, TRIAL_DAYS } from "../trial";
 import {
   getSiteUrl,
   isMercadoPagoConfigured,
@@ -68,6 +69,13 @@ export async function createPremiumCheckout(input: {
     checkoutMode,
   );
   const accessPeriodDays = resolveAccessPeriodDays(plan, paymentMethod);
+  // Teste grátis: só na assinatura mensal no cartão e só para quem nunca assinou.
+  const trialDays =
+    usePreapproval &&
+    planSupportsTrial(plan, paymentMethod) &&
+    (await isTrialEligible(admin, input.userId))
+      ? TRIAL_DAYS
+      : 0;
 
   const { data: paymentRow, error: insertError } = await admin
     .from("payments")
@@ -88,6 +96,7 @@ export async function createPremiumCheckout(input: {
         access_period_days: accessPeriodDays,
         membership_origin: membershipOrigin,
         checkout_mode: checkoutMode,
+        ...(trialDays > 0 ? { trial_days: trialDays } : {}),
       },
     })
     .select("id")
@@ -173,6 +182,7 @@ export async function createPremiumCheckout(input: {
       payerEmail: input.email,
       plan,
       userId: input.userId,
+      trialDays,
     });
 
     if (preapproval) {
@@ -191,12 +201,15 @@ export async function createPremiumCheckout(input: {
             membership_origin: membershipOrigin,
             checkout_mode: "preapproval",
             preapproval_id: preapproval.id,
+            ...(trialDays > 0 ? { trial_days: trialDays } : {}),
           },
         })
         .eq("id", paymentId);
 
       message =
-        "Renovação automática ativada via assinatura Mercado Pago (cartão).";
+        trialDays > 0
+          ? `Teste grátis de ${trialDays} dias: a primeira cobrança acontece só no fim do teste.`
+          : "Renovação automática ativada via assinatura Mercado Pago (cartão).";
     } else {
       const preference = await createCheckoutProPreference();
       checkoutUrl = preference.checkoutUrl;

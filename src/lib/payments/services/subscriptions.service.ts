@@ -263,23 +263,46 @@ export async function activateSubscriptionFromPreapproval(
     externalReference: string;
     payerId?: string | null;
     planId?: string | null;
+    /** Dias de teste grátis combinados no checkout (0 = sem teste). */
+    trialDays?: number;
+    /** Data da primeira cobrança informada pelo Mercado Pago. */
+    nextPaymentDate?: string | null;
   },
 ): Promise<void> {
   const plan = getPlanById(input.planId) ?? PREMIUM_MONTHLY_PLAN;
   const now = new Date();
-  const periodEnd = addDays(now, plan.periodDays);
 
   const { data: existing } = await admin
     .from("subscriptions")
-    .select("id")
+    .select("id, status, mercadopago_preapproval_id, current_period_end")
     .eq("user_id", input.userId)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
+  // O Mercado Pago avisa "authorized" mais de uma vez para a mesma assinatura
+  // (inclusive depois das cobranças). Se ela já está valendo, não mexemos no
+  // período: isso evitaria reiniciar o teste grátis ou encurtar um mês pago.
+  if (
+    existing &&
+    existing.mercadopago_preapproval_id === input.preapprovalId &&
+    (existing.status === "active" || existing.status === "trialing") &&
+    existing.current_period_end &&
+    new Date(existing.current_period_end) > now
+  ) {
+    return;
+  }
+
+  const trialDays = input.trialDays && input.trialDays > 0 ? input.trialDays : 0;
+  const isTrial = trialDays > 0;
+  const periodEnd = isTrial
+    ? resolveTrialEnd(now, trialDays, input.nextPaymentDate)
+    : addDays(now, plan.periodDays);
+  const status = isTrial ? ("trialing" as const) : ("active" as const);
+
   const payload = {
     plan: "premium" as const,
-    status: "active" as const,
+    status,
     provider: "mercadopago" as const,
     billing_plan_id: plan.id,
     auto_renew: true,
@@ -294,6 +317,7 @@ export async function activateSubscriptionFromPreapproval(
       external_reference: input.externalReference,
       plan: plan.id,
       membership_origin: "recorrente_cartao",
+      ...(isTrial ? { trial_days: trialDays, trial_ends_at: periodEnd.toISOString() } : {}),
     },
   };
 
@@ -309,7 +333,7 @@ export async function activateSubscriptionFromPreapproval(
   await syncUserMembershipFromSubscription(admin, {
     userId: input.userId,
     plan,
-    subscriptionStatus: "active",
+    subscriptionStatus: status,
     startedAt: now.toISOString(),
     expiresAt: periodEnd.toISOString(),
     provider: "mercadopago",
@@ -326,14 +350,31 @@ export async function activateSubscriptionFromPreapproval(
   await recordFinancialEvent(admin, {
     userId: input.userId,
     eventType: "preapproval_authorized",
-    title: "Renovação automática autorizada",
-    description: "Assinatura mensal com cartão via Mercado Pago",
+    title: isTrial ? `Teste grátis de ${trialDays} dias iniciado` : "Renovação automática autorizada",
+    description: isTrial
+      ? `Primeira cobrança do plano mensal prevista para ${periodEnd.toISOString()}`
+      : "Assinatura mensal com cartão via Mercado Pago",
     metadata: {
       preapproval_id: input.preapprovalId,
       external_reference: input.externalReference,
       plan: plan.id,
+      ...(isTrial ? { trial_days: trialDays, trial_ends_at: periodEnd.toISOString() } : {}),
     },
   });
+}
+
+/**
+ * Fim do teste: a data da primeira cobrança do Mercado Pago, quando ela é
+ * coerente (entre 1 dia e o teste + 2 dias); senão, hoje + dias de teste.
+ */
+function resolveTrialEnd(now: Date, trialDays: number, nextPaymentDate?: string | null): Date {
+  const fallback = addDays(now, trialDays);
+  if (!nextPaymentDate) return fallback;
+  const next = new Date(nextPaymentDate);
+  if (Number.isNaN(next.getTime())) return fallback;
+  const min = addDays(now, 1);
+  const max = addDays(now, trialDays + 2);
+  return next >= min && next <= max ? next : fallback;
 }
 
 /** Agenda cancelamento ao fim do período ou cancela imediatamente. */
@@ -355,11 +396,10 @@ export async function cancelUserSubscription(
     return { ok: false, message: "Nenhuma assinatura ativa encontrada." };
   }
 
-  if (subscription.mercadopago_preapproval_id) {
-    await cancelMercadoPagoPreapproval(subscription.mercadopago_preapproval_id);
-  }
-
   if (immediate) {
+    if (subscription.mercadopago_preapproval_id) {
+      await cancelMercadoPagoPreapproval(subscription.mercadopago_preapproval_id);
+    }
     await admin
       .from("subscriptions")
       .update({
@@ -379,6 +419,9 @@ export async function cancelUserSubscription(
     return { ok: true, message: "Assinatura cancelada imediatamente." };
   }
 
+  // Marca primeiro o cancelamento agendado e só depois avisa o Mercado Pago:
+  // assim o aviso "cancelled" que ele manda de volta encontra o agendamento e
+  // não corta o acesso antes do fim do período.
   await admin
     .from("subscriptions")
     .update({
@@ -386,6 +429,10 @@ export async function cancelUserSubscription(
       auto_renew: false,
     })
     .eq("id", subscription.id);
+
+  if (subscription.mercadopago_preapproval_id) {
+    await cancelMercadoPagoPreapproval(subscription.mercadopago_preapproval_id);
+  }
 
   await recordFinancialEvent(admin, {
     userId,

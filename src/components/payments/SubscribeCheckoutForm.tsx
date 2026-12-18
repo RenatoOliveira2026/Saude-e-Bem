@@ -12,6 +12,7 @@ import {
 } from "@/lib/payments/constants";
 import type { CheckoutPlanId } from "@/lib/payments/plans";
 import { ASSINAR_PLANS } from "@/lib/payments/plans";
+import { TRIAL_DAYS } from "@/lib/payments/trial";
 import type { PaymentMethod } from "@/lib/payments/types";
 import { routes } from "@/lib/routes";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,12 +34,15 @@ interface SubscribeCheckoutFormProps {
   billingComplete: boolean;
   isLoggedIn: boolean;
   returnPath?: string;
+  /** Pode usar o teste grátis (nunca assinou). */
+  trialEligible?: boolean;
 }
 
 export function SubscribeCheckoutForm({
   billingComplete,
   isLoggedIn,
   returnPath = routes.assinar,
+  trialEligible = false,
 }: SubscribeCheckoutFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -47,13 +51,18 @@ export function SubscribeCheckoutForm({
   const [selectedPlan, setSelectedPlan] = useState<CheckoutPlanId>(() =>
     resolvePlanFromSearchParams(planFromUrl),
   );
-  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>("pix");
+  // Com teste grátis disponível, o cartão já vem marcado (o teste é só no cartão).
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(
+    trialEligible ? "credit_card" : "pix",
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
 
   const activePlan = ASSINAR_PLANS.find((plan) => plan.id === selectedPlan);
+  const trialOnPlan = trialEligible && selectedPlan === "premium_monthly";
+  const trialApplies = trialOnPlan && selectedMethod === "credit_card";
 
   function goToCompletarCadastro() {
     router.push(billingProfileRedirectUrl(returnPath));
@@ -119,8 +128,9 @@ export function SubscribeCheckoutForm({
     }
   }
 
-  const payButtonLabel =
-    selectedMethod === "pix"
+  const payButtonLabel = trialApplies
+    ? `Começar ${TRIAL_DAYS} dias grátis`
+    : selectedMethod === "pix"
       ? "Pagar com PIX"
       : selectedMethod === "credit_card"
         ? "Pagar com cartão"
@@ -161,6 +171,11 @@ export function SubscribeCheckoutForm({
                   {plan.highlightBadge && (
                     <Badge variant="gold" className="text-[10px]">
                       {plan.highlightBadge}
+                    </Badge>
+                  )}
+                  {trialEligible && plan.id === "premium_monthly" && (
+                    <Badge variant="sage" className="text-[10px]">
+                      {TRIAL_DAYS} dias grátis
                     </Badge>
                   )}
                 </div>
@@ -207,6 +222,13 @@ export function SubscribeCheckoutForm({
           {activePlan.savingsLabel && (
             <p className="mt-3 text-sm font-semibold text-forest">
               {activePlan.savingsLabel}
+            </p>
+          )}
+          {trialOnPlan && (
+            <p className="mt-3 text-sm font-semibold text-forest">
+              {trialApplies
+                ? `${TRIAL_DAYS} dias grátis: a primeira cobrança só acontece no fim do teste. Cancele antes e não paga nada.`
+                : `Escolha cartão de crédito para ganhar ${TRIAL_DAYS} dias grátis.`}
             </p>
           )}
         </Card>
@@ -286,7 +308,13 @@ export function SubscribeCheckoutForm({
 
       <p className="text-center text-xs text-muted">
         Pagamento processado com segurança via Mercado Pago.{" "}
-        {selectedPlan === "premium_monthly" && selectedMethod === "credit_card" && (
+        {trialApplies && (
+          <>
+            Sem cobrança hoje: o cartão é cobrado em {formatPlanAmount(activePlan!)} só
+            depois de {TRIAL_DAYS} dias, e então todo mês.{" "}
+          </>
+        )}
+        {!trialApplies && selectedPlan === "premium_monthly" && selectedMethod === "credit_card" && (
           <>Renovação automática mensal no cartão. </>
         )}
         {(selectedPlan === "premium_annual" ||

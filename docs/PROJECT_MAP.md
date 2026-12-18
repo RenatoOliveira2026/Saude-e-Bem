@@ -202,10 +202,11 @@ Identificadores estáveis. Não renomeie; ao criar módulo novo, use o próximo 
 | ID | PAGAMENTOS-001 — Checkout e criação de assinatura |
 |---|---|
 | Rotas | `/assinar`; API `POST /api/payments/create-checkout`, `POST /api/payments/create-subscription` |
-| Arquivos | [`src/lib/payments/mercadopago/checkout.ts`](../src/lib/payments/mercadopago/checkout.ts), [`preapproval.ts`](../src/lib/payments/mercadopago/preapproval.ts), [`plans.ts`](../src/lib/payments/plans.ts), [`pricing.ts`](../src/lib/payments/pricing.ts) (**fonte única de preço**), [`founder.ts`](../src/lib/payments/founder.ts), [`coupons/`](../src/lib/payments/coupons/), [`src/components/payments/`](../src/components/payments/) |
+| Arquivos | [`src/lib/payments/mercadopago/checkout.ts`](../src/lib/payments/mercadopago/checkout.ts), [`preapproval.ts`](../src/lib/payments/mercadopago/preapproval.ts), [`plans.ts`](../src/lib/payments/plans.ts), [`pricing.ts`](../src/lib/payments/pricing.ts) (**fonte única de preço**), [`founder.ts`](../src/lib/payments/founder.ts), [`trial.ts`](../src/lib/payments/trial.ts) (teste grátis), [`coupons/`](../src/lib/payments/coupons/), [`src/components/payments/`](../src/components/payments/) |
 | Tabelas | `payments`, `subscriptions`, `membership_plans`, `discount_coupons`, `discount_coupon_redemptions` |
 | Permissões | Logado + perfil de cobrança completo (COBRANCA-001) |
 | Integrações | `MERCADOPAGO_ACCESS_TOKEN`, `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` |
+| Teste grátis | 7 dias (`TRIAL_DAYS` em `trial.ts`; 0 desliga), só no mensal com cartão (preapproval) e só para quem nunca teve assinatura nem pagamento aprovado. O Mercado Pago recebe `auto_recurring.start_date` = hoje + 7 dias; o pagamento local guarda `metadata.trial_days`. Cartão autorizado → assinatura `trialing` até a 1ª cobrança; cobrança aprovada → `active` por 30 dias contados do fim do teste. Cancelar no teste mantém o acesso até o fim e não cobra |
 
 | ID | PAGAMENTOS-002 — Webhook, sincronização, reconciliação e crons |
 |---|---|

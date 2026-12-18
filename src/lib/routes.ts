@@ -6,6 +6,7 @@ export const routes = {
   protocolosRecentes: "/protocolos/recentes",
   protocolosFavoritos: "/clube/favoritos",
   ferramentas: "/ferramentas",
+  receitas: "/receitas",
   biblioteca: "/biblioteca",
   recomendados: "/recomendados",
   marketplace: "/marketplace",
@@ -48,6 +49,7 @@ export const routes = {
   anuncie: "/anuncie",
   protocolo: (slug: string) => `/protocolos/${slug}`,
   ferramenta: (slug: string) => `/ferramentas/${slug}`,
+  receita: (slug: string) => `/receitas/${slug}`,
   bibliotecaItem: (slug: string) => `/biblioteca/${slug}`,
   artigo: (slug: string) => `/blog/${slug}`,
   recomendado: (slug: string) => `/recomendados/${slug}`,
@@ -111,6 +113,7 @@ export type RouteKey = keyof typeof routes;
 export const mainNav = [
   { label: "Início", href: routes.home },
   { label: "Artigos", href: routes.blog },
+  { label: "Receitas", href: routes.receitas },
   { label: "Protocolos", href: routes.protocolos },
   { label: "Ferramentas", href: routes.ferramentas },
   { label: "Biblioteca", href: routes.biblioteca },
@@ -134,6 +137,7 @@ export const authNavLoggedIn = [
 export const footerNav = {
   plataforma: [
     { label: "Blog", href: routes.blog },
+    { label: "Receitas", href: routes.receitas },
     { label: "Protocolos", href: routes.protocolos },
     { label: "Ferramentas", href: routes.ferramentas },
     { label: "Biblioteca", href: routes.biblioteca },

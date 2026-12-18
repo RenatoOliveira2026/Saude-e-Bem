@@ -16,7 +16,6 @@ begin
 
   perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role','authenticated')::text, true);
   execute 'set local role authenticated';
-  delete from public.affiliate_ratings where affiliate_link_id = a and user_id = u1;
   insert into public.affiliate_ratings (affiliate_link_id, rating) values (a, 5);
   begin insert into public.affiliate_ratings (affiliate_link_id, rating) values (a, 4); res := res || 'duplicada=PERMITIDA | ';
   exception when unique_violation then res := res || 'duplicada=bloqueada | '; end;
@@ -28,7 +27,6 @@ begin
 
   perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role','authenticated')::text, true);
   execute 'set local role authenticated';
-  delete from public.affiliate_ratings where affiliate_link_id = a and user_id = u2;
   insert into public.affiliate_ratings (affiliate_link_id, rating) values (a, 3);
   select count(*) into n from public.affiliate_ratings where affiliate_link_id = a; res := res || 'u2 ve linhas=' || n || ' | ';
   update public.affiliate_ratings set rating = 1 where user_id = u1; get diagnostics n = row_count; res := res || 'u2 altera nota de u1=' || n || ' | ';

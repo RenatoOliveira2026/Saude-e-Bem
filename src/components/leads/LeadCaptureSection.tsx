@@ -93,7 +93,7 @@ const defaults: Record<
   "lista-vip-lancamento": {
     title: "Entre na lista VIP do lançamento",
     description:
-      "Prioridade no acesso, condições de fundador e materiais exclusivos antes do público geral.",
+      "Prioridade no acesso, condições especiais e materiais exclusivos antes do público geral.",
     variant: "forest",
   },
 };

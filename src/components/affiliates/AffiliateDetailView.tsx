@@ -1,4 +1,6 @@
 import { AffiliateDisclosure } from "@/components/affiliates/AffiliateDisclosure";
+import { AffiliateRating } from "@/components/affiliates/AffiliateRating";
+import type { AffiliateRatingSummary } from "@/lib/affiliates/rating-rules";
 import { AffiliateTrackLink } from "@/components/affiliates/AffiliateTrackLink";
 import { RelatedAffiliatesSection } from "@/components/affiliates/RelatedAffiliatesSection";
 import { Badge } from "@/components/ui/Badge";
@@ -18,11 +20,18 @@ function categoryDisplay(category: string): string {
 interface AffiliateDetailViewProps {
   product: PublicAffiliateProduct;
   relatedProducts?: PublicAffiliateSummary[];
+  /** Notas dos leitores (migração 056). */
+  ratingSummary?: AffiliateRatingSummary;
+  myRating?: number | null;
+  isLoggedIn?: boolean;
 }
 
 export function AffiliateDetailView({
   product,
   relatedProducts = [],
+  ratingSummary = { count: 0, average: null },
+  myRating = null,
+  isLoggedIn = false,
 }: AffiliateDetailViewProps) {
   const videoId = youtubeEmbedId(product.videoUrl);
   const currentPrice = formatBrl(product.currentPrice);
@@ -115,6 +124,13 @@ export function AffiliateDetailView({
               <div className="mt-4">
                 <AffiliateDisclosure className="!text-left" />
               </div>
+              <AffiliateRating
+                affiliateId={product.id}
+                pagePath={sourcePage}
+                initialSummary={ratingSummary}
+                initialMyRating={myRating}
+                isLoggedIn={isLoggedIn}
+              />
             </div>
           </div>
         </Container>

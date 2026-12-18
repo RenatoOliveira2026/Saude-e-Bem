@@ -115,9 +115,9 @@ export const clubVipList = [
   },
   {
     icon: "sparkle" as IconName,
-    title: "Condições de fundador",
+    title: "Condições especiais",
     description:
-      "Preço especial de lançamento e benefícios exclusivos reservados apenas para quem entrou na lista VIP.",
+      "Ofertas e benefícios exclusivos para quem está na lista VIP.",
   },
   {
     icon: "library" as IconName,

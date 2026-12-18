@@ -126,7 +126,7 @@ export default function LancamentoPage() {
         source="lista-vip-lancamento"
         id="lista-vip"
         title="Lista VIP do lançamento"
-        description="Seja o primeiro a saber das novidades, receba condições exclusivas de fundador e materiais antecipados."
+        description="Seja o primeiro a saber das novidades, receba condições exclusivas e materiais antecipados."
         submitLabel="Quero entrar na lista VIP"
         defaultInterest="bem-estar-geral"
         hideInterestSelect

@@ -75,8 +75,8 @@ export function ClubVipList() {
           Vantagens exclusivas para quem entra agora
         </h2>
         <p className="mt-4 text-muted leading-relaxed">
-          A lista VIP garante prioridade no lançamento, condições especiais de
-          fundador e acesso antecipado ao ecossistema premium Saúde & Bem.
+          A lista VIP garante prioridade no lançamento, condições especiais e
+          acesso antecipado ao ecossistema premium Saúde & Bem.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -264,8 +264,7 @@ export function ClubWaitlist() {
           Garanta acesso antecipado
         </h2>
         <p className="mt-4 text-off-white/70 text-pretty">
-          Seja notificado no lançamento e receba condições exclusivas de
-          fundador.
+          Seja notificado no lançamento e receba condições exclusivas.
         </p>
         <div className="mt-8 sm:mx-auto sm:max-w-md">
           <LeadCaptureForm

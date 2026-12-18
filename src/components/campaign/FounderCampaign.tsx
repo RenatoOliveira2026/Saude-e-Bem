@@ -8,6 +8,11 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 const ENDS_AT = new Date(FOUNDER_CAMPAIGN_ENDS_AT).getTime();
+
+/** Campanha encerrada: some já no HTML do servidor (sem piscar e sem aparecer para o Google). */
+function campaignEnded(): boolean {
+  return Date.now() > ENDS_AT;
+}
 const DISMISS_KEY = "founder-banner-dismissed";
 
 function useNow(intervalMs: number): number | null {
@@ -56,7 +61,7 @@ export function FounderBanner() {
     }
   }, []);
 
-  if (dismissed || (now !== null && now > ENDS_AT)) return null;
+  if (campaignEnded() || dismissed || (now !== null && now > ENDS_AT)) return null;
 
   function close() {
     setDismissed(true);
@@ -95,7 +100,7 @@ export function FounderBanner() {
 /** Bloco da campanha com contagem regressiva (página do Clube e de assinatura). */
 export function FounderCampaignCard({ showButtons = true }: { showButtons?: boolean }) {
   const now = useNow(30_000);
-  if (now !== null && now > ENDS_AT) return null;
+  if (campaignEnded() || (now !== null && now > ENDS_AT)) return null;
 
   return (
     <div id="fundador" className="scroll-mt-28 rounded-2xl border border-gold/40 bg-gold-muted/20 p-6 md:p-8">

@@ -66,7 +66,13 @@ export function ManageSubscriptionPanel({ membership, activePlan }: ManageSubscr
           <h3 className="font-heading text-base font-semibold text-forest">
             {subscription.autoRenew ? "Renovação automática" : "Renovar"}
           </h3>
-          {subscription.autoRenew ? (
+          {subscription.autoRenew && subscription.status === "trialing" ? (
+            <p className="mt-1 text-sm text-muted">
+              Você está no teste grátis.{" "}
+              {until ? `A primeira cobrança no cartão acontece em ${until}.` : "A primeira cobrança acontece no fim do teste."}{" "}
+              Se cancelar antes, não paga nada.
+            </p>
+          ) : subscription.autoRenew ? (
             <p className="mt-1 text-sm text-muted">
               Seu cartão é cobrado automaticamente{until ? `; próxima cobrança em ${until}` : ""}.
             </p>

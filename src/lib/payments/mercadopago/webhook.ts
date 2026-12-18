@@ -19,6 +19,7 @@ import { syncUserMembershipCancelled } from "@/lib/membership/services/sync-memb
 import { updatePaymentByReference } from "../services/payments.service";
 import { recordFinancialEvent } from "../services/financial-events.service";
 import { registerWebhookEvent } from "../services/webhook-events.service";
+import { readTrialDays } from "../trial";
 import type { MercadoPagoWebhookPayload, PaymentStatus } from "../types";
 
 export { verifyMercadoPagoWebhookSignature } from "./signature";
@@ -182,11 +183,39 @@ async function handlePreapprovalNotification(
         "plan" in paymentRow.metadata
           ? String((paymentRow.metadata as Record<string, unknown>).plan)
           : null,
+      trialDays: readTrialDays(paymentRow.metadata),
+      nextPaymentDate:
+        typeof preapproval.next_payment_date === "string"
+          ? preapproval.next_payment_date
+          : null,
     });
     return { ok: true, message: "Preapproval autorizado — assinatura ativa." };
   }
 
   if (status === "cancelled" || status === "paused" || status === "expired") {
+    // Cancelamento pedido pelo assinante no site: o acesso segue até o fim do
+    // período (pago ou de teste). O aviso do Mercado Pago só confirma isso.
+    if (status === "cancelled") {
+      const { data: scheduled } = await admin
+        .from("subscriptions")
+        .select("id, current_period_end")
+        .eq("user_id", paymentRow.user_id)
+        .eq("mercadopago_preapproval_id", resourceId)
+        .eq("cancel_at_period_end", true)
+        .in("status", ["active", "trialing"])
+        .limit(1)
+        .maybeSingle();
+      if (
+        scheduled?.current_period_end &&
+        new Date(scheduled.current_period_end) > new Date()
+      ) {
+        return {
+          ok: true,
+          message: "Preapproval cancelled — cancelamento já agendado, acesso mantido até o fim do período.",
+        };
+      }
+    }
+
     await cancelMercadoPagoPreapproval(resourceId);
     const nextStatus = status === "expired" ? "expired" : "canceled";
     await admin
@@ -322,8 +351,35 @@ export async function syncPaymentByReference(
   const approved = payments.find((p) => p.status === "approved");
 
   if (!approved?.id) {
+    // Assinatura no cartão (e o teste grátis) não tem pagamento aprovado logo
+    // de cara: o que vale é a autorização do cartão no Mercado Pago.
+    const preapprovalResult = await syncAuthorizedPreapproval(admin, externalReference);
+    if (preapprovalResult) return preapprovalResult;
     return { ok: false, message: "Nenhum pagamento aprovado encontrado." };
   }
 
   return handlePaymentNotification(admin, String(approved.id));
+}
+
+/** Ativa pela autorização do cartão quando o aviso do Mercado Pago ainda não chegou. */
+async function syncAuthorizedPreapproval(
+  admin: NonNullable<ReturnType<typeof createPaymentsAdminClient>>,
+  externalReference: string,
+): Promise<{ ok: boolean; message: string } | null> {
+  const { data: paymentRow } = await admin
+    .from("payments")
+    .select("metadata")
+    .eq("external_reference", externalReference)
+    .maybeSingle();
+
+  const metadata = (paymentRow?.metadata as Record<string, unknown> | null) ?? null;
+  const preapprovalId =
+    metadata && typeof metadata.preapproval_id === "string" ? metadata.preapproval_id : null;
+  if (!preapprovalId) return null;
+
+  const preapproval = await fetchMercadoPagoPreapproval(preapprovalId);
+  if (!preapproval || preapproval.status !== "authorized") return null;
+  if (String(preapproval.external_reference ?? "") !== externalReference) return null;
+
+  return handlePreapprovalNotification(admin, preapprovalId);
 }

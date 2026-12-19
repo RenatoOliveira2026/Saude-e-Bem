@@ -4,6 +4,7 @@ import {
   searchMercadoPagoPaymentsByReference,
   type MercadoPagoPaymentRecord,
 } from "./client";
+import { fetchMercadoPagoPreapproval } from "./preapproval";
 import { syncPaymentByReference } from "./webhook";
 
 export interface ReconcilePaymentResult {
@@ -48,7 +49,7 @@ export async function reconcilePendingPayments(input?: {
   let query = admin
     .from("payments")
     .select(
-      "id, external_reference, preference_id, status, payment_method, created_at",
+      "id, external_reference, preference_id, status, payment_method, created_at, metadata",
     )
     .eq("provider", "mercadopago")
     .in("status", ["pending", "in_process", "in_mediation"])
@@ -87,13 +88,28 @@ export async function reconcilePendingPayments(input?: {
         });
         continue;
       }
+      // Diagnóstico da assinatura no cartão: status e datas no Mercado Pago
+      // (sem dados pessoais).
+      const metadata = (row.metadata as Record<string, unknown> | null) ?? null;
+      const preapprovalId =
+        metadata && typeof metadata.preapproval_id === "string" ? metadata.preapproval_id : null;
+      let preapprovalInfo: string | null = null;
+      if (preapprovalId) {
+        const pre = await fetchMercadoPagoPreapproval(preapprovalId);
+        const recurring = (pre?.auto_recurring as Record<string, unknown> | undefined) ?? {};
+        preapprovalInfo = pre
+          ? `preapproval status=${String(pre.status)} ref_confere=${String(pre.external_reference) === externalReference} start=${String(recurring.start_date ?? "-")} next=${String(pre.next_payment_date ?? "-")}`
+          : "preapproval não encontrado no Mercado Pago";
+      }
       results.push({
         paymentId: row.id,
         externalReference,
         preferenceId: row.preference_id,
         previousStatus: row.status,
         ok: false,
-        message: "Nenhum pagamento aprovado no Mercado Pago para esta referência.",
+        message: preapprovalInfo
+          ? `Sem pagamento aprovado; ${preapprovalInfo}.`
+          : "Nenhum pagamento aprovado no Mercado Pago para esta referência.",
         mercadoPagoStatus: "not_found_or_pending",
       });
       continue;

@@ -1,3 +1,4 @@
+import { CookiePreferencesLink } from "@/components/analytics/CookieConsentBanner";
 import { LogoFooter } from "@/components/brand/Logo";
 import { BrandIcon } from "@/components/marketing/BrandIcon";
 import { getSocialLinks } from "@/lib/marketing/accounts";
@@ -113,6 +114,7 @@ export async function Footer({ showNewsletter = true }: { showNewsletter?: boole
           <FooterLink href={routes.privacidade}>Privacidade</FooterLink>
           <FooterLink href={routes.termos}>Termos de uso</FooterLink>
           <FooterLink href={routes.cookies}>Cookies</FooterLink>
+          <CookiePreferencesLink className="text-xs text-off-white/50 transition-colors hover:text-off-white/80" />
           <FooterLink href={routes.politicaEditorial}>Política editorial</FooterLink>
           <FooterLink href={routes.anuncie}>Anuncie</FooterLink>
           <FooterLink href="mailto:contato@saudeebem.com.br">Contato</FooterLink>

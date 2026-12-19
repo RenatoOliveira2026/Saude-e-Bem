@@ -1,6 +1,7 @@
 "use client";
 
 import { trackAnalyticsFromClientAction } from "@/lib/analytics/actions";
+import { hasMeasurementOptOut } from "@/lib/analytics/consent";
 import { sendGa4PageView } from "@/lib/analytics/gtag";
 import {
   CHANNEL_COOKIE,
@@ -34,6 +35,7 @@ function newId(): string {
  * registrar a página. A sessão se renova a cada página e expira após 30 min.
  */
 function ensureVisit(): void {
+  if (hasMeasurementOptOut()) return;
   try {
     if (!readCookie(VISITOR_COOKIE)) {
       writeCookie(VISITOR_COOKIE, newId(), VISITOR_MAX_AGE_SECONDS);

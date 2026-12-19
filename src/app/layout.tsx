@@ -16,6 +16,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { FONT_SCALE_INIT_SCRIPT } from "@/components/layout/FontSizeControl";
+import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
+import { CONSENT_DEFAULT_SCRIPT } from "@/lib/analytics/consent";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
 
 /**
@@ -102,6 +104,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: FONT_SCALE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
         <AdSenseScript />
       </head>
       <body className="flex min-h-full flex-col bg-off-white font-body text-graphite">
@@ -112,6 +115,7 @@ export default function RootLayout({
         <PageViewTracker />
         <PwaProvider />
         <AppShell>{children}</AppShell>
+        <CookieConsentBanner />
       </body>
     </html>
   );

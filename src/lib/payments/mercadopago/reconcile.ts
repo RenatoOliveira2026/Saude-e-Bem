@@ -72,6 +72,21 @@ export async function reconcilePendingPayments(input?: {
     const mpPayment = await findApprovedMercadoPagoPayment(externalReference);
 
     if (!mpPayment?.id) {
+      // Assinatura no cartão (e o teste grátis): ainda sem pagamento aprovado,
+      // mas o cartão pode já estar autorizado. syncPaymentByReference confere.
+      const preapprovalSync = await syncPaymentByReference(externalReference);
+      if (preapprovalSync.ok) {
+        results.push({
+          paymentId: row.id,
+          externalReference,
+          preferenceId: row.preference_id,
+          previousStatus: row.status,
+          ok: true,
+          message: preapprovalSync.message,
+          mercadoPagoStatus: "preapproval_authorized",
+        });
+        continue;
+      }
       results.push({
         paymentId: row.id,
         externalReference,

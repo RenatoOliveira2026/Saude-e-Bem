@@ -281,13 +281,18 @@ export async function processMercadoPagoWebhook(input: {
 
   let result: { ok: boolean; message: string };
 
-  if (topic.includes("payment") || topic === "payment") {
-    result = await handlePaymentNotification(admin, resourceId);
+  // A ordem importa: "subscription_authorized_payment" contém "payment", mas o
+  // id dele é de uma fatura da assinatura, não de um pagamento. A cobrança em
+  // si chega depois como "payment" normal.
+  if (topic === "subscription_authorized_payment") {
+    result = { ok: true, message: "Fatura de assinatura registrada (cobrança chega como payment)." };
   } else if (
     topic.includes("preapproval") ||
     topic === "subscription_preapproval"
   ) {
     result = await handlePreapprovalNotification(admin, resourceId);
+  } else if (topic.includes("payment") || topic === "payment") {
+    result = await handlePaymentNotification(admin, resourceId);
   } else {
     result = { ok: true, message: `Tópico ignorado: ${topic}.` };
   }
@@ -382,4 +387,41 @@ async function syncAuthorizedPreapproval(
   if (String(preapproval.external_reference ?? "") !== externalReference) return null;
 
   return handlePreapprovalNotification(admin, preapprovalId);
+}
+
+/**
+ * Rede de segurança para assinatura no cartão: se o aviso do Mercado Pago não
+ * chegou, confere as autorizações pendentes recentes desta pessoa direto no
+ * Mercado Pago. Usado ao abrir "Minha assinatura".
+ */
+export async function syncRecentPreapprovalsForUser(
+  userId: string,
+): Promise<boolean> {
+  if (!isMercadoPagoConfigured()) return false;
+  const admin = createPaymentsAdminClient();
+  if (!admin) return false;
+
+  const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+  const { data: rows } = await admin
+    .from("payments")
+    .select("external_reference, metadata")
+    .eq("user_id", userId)
+    .eq("provider", "mercadopago")
+    .eq("status", "pending")
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(2);
+
+  let activated = false;
+  for (const row of rows ?? []) {
+    const metadata = (row.metadata as Record<string, unknown> | null) ?? null;
+    if (!metadata || typeof metadata.preapproval_id !== "string") continue;
+    try {
+      const result = await syncAuthorizedPreapproval(admin, row.external_reference);
+      if (result?.ok) activated = true;
+    } catch {
+      // segue: o webhook ou o cron diário ainda podem ativar
+    }
+  }
+  return activated;
 }

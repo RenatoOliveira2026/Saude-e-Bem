@@ -206,7 +206,7 @@ Identificadores estáveis. Não renomeie; ao criar módulo novo, use o próximo 
 | Tabelas | `payments`, `subscriptions`, `membership_plans`, `discount_coupons`, `discount_coupon_redemptions` |
 | Permissões | Logado + perfil de cobrança completo (COBRANCA-001) |
 | Integrações | `MERCADOPAGO_ACCESS_TOKEN`, `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` |
-| Teste grátis | 7 dias (`TRIAL_DAYS` em `trial.ts`; 0 desliga), só no mensal com cartão (preapproval) e só para quem nunca teve assinatura nem pagamento aprovado. O Mercado Pago recebe `auto_recurring.start_date` = hoje + 7 dias; o pagamento local guarda `metadata.trial_days`. Cartão autorizado → assinatura `trialing` até a 1ª cobrança; cobrança aprovada → `active` por 30 dias contados do fim do teste. Cancelar no teste mantém o acesso até o fim e não cobra |
+| Teste grátis | 7 dias (`TRIAL_DAYS` em `trial.ts`; 0 desliga), só no mensal com cartão (preapproval) e só para quem nunca teve assinatura nem pagamento aprovado. O Mercado Pago recebe `auto_recurring.start_date` = hoje + 7 dias; o pagamento local guarda `metadata.trial_days`. Cartão autorizado → assinatura `trialing` até a 1ª cobrança; cobrança aprovada → `active` por 30 dias contados do fim do teste. Cancelar no teste mantém o acesso até o fim e não cobra. Ativação da assinatura no cartão: aviso `subscription_preapproval` do webhook (exige o evento "Planos e assinaturas" ligado no painel do Mercado Pago); se não chegar, o retorno do checkout, a abertura de "Minha assinatura" e o cron diário `reconcile-pending` conferem a autorização direto no Mercado Pago |
 
 | ID | PAGAMENTOS-002 — Webhook, sincronização, reconciliação e crons |
 |---|---|

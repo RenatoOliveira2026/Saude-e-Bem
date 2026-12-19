@@ -8,7 +8,9 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { getSubscriptionBillingData } from "@/lib/payments";
+import { getCurrentUser } from "@/lib/auth/session";
 import { isStubModeEnabled } from "@/lib/payments/config";
+import { syncRecentPreapprovalsForUser } from "@/lib/payments/mercadopago/webhook";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,7 +30,14 @@ interface PageProps {
 
 export default async function MinhaAssinaturaPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const data = await getSubscriptionBillingData();
+  let data = await getSubscriptionBillingData();
+  // Assinou no cartão e o aviso do Mercado Pago ainda não chegou? Confere direto.
+  if (!data.membership.isPremium) {
+    const user = await getCurrentUser();
+    if (user && (await syncRecentPreapprovalsForUser(user.id))) {
+      data = await getSubscriptionBillingData();
+    }
+  }
   const isStubCheckout =
     isStubModeEnabled() &&
     params.checkout === "stub" &&

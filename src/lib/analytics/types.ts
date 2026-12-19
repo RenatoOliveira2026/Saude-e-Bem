@@ -5,6 +5,7 @@ export const ANALYTICS_EVENT_TYPES = [
   "ebook_download",
   "protocol_view",
   "article_view",
+  "site_search",
 ] as const;
 
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
@@ -17,6 +18,14 @@ export type AnalyticsMetadata = {
   interest?: string;
   leadScore?: string;
   conversion_event?: string;
+  /** Painel de acessos: visita anônima (sem dado pessoal) */
+  visitorId?: string;
+  sessionId?: string;
+  channel?: string;
+  bot?: boolean;
+  /** Busca no portal: termo (minúsculo, até 80 caracteres) e número de resultados */
+  q?: string;
+  results?: string;
   /** Flags de integração futura (sem enviar dados a terceiros nesta fase) */
   integrations?: {
     ga4_ready?: boolean;

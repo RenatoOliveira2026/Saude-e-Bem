@@ -139,6 +139,13 @@ export const adminNavItems: AdminNavItem[] = [
     group: "Vendas",
   },
   {
+    label: "Acessos",
+    href: adminRoutes.acessos,
+    icon: "users",
+    roles: ["super_admin", "admin"],
+    group: "Resultados",
+  },
+  {
     label: "Analytics",
     href: adminRoutes.analytics,
     icon: "chart",

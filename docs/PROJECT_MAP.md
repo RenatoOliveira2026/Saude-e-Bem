@@ -300,6 +300,7 @@ Identificadores estáveis. Não renomeie; ao criar módulo novo, use o próximo 
 | Rotas | `/admin/analytics`, `/admin/crescimento`, `/admin/conversao`, `/admin/lancamento` |
 | Arquivos | [`src/lib/analytics/`](../src/lib/analytics/) (`actions.ts` com sanitização), [`src/components/analytics/`](../src/components/analytics/), [`analytics.service.ts`](../src/lib/admin/services/analytics.service.ts), [`growth.service.ts`](../src/lib/admin/services/growth.service.ts) |
 | Tabelas | `analytics_events` (insert público), `affiliate_clicks` |
+| Painel de acessos | `/admin/acessos` ([`traffic.service.ts`](../src/lib/admin/services/traffic.service.ts)). Pessoa de verdade = `page_view` do navegador com visitante anônimo e sem marca de robô. Cookies anônimos gravados pelo `PageViewTracker` e lidos no servidor por `trackEvent` ([`visitor.ts`](../src/lib/analytics/visitor.ts)): `sb_vid` (visitante, 1 ano), `sb_sid` (sessão, 30 min), `sb_ch` (canal de origem). `trackEvent` grava em `metadata` `visitorId`, `sessionId`, `channel` e `bot` (pelo user-agent). Buscas: evento `site_search` (migração 057) com `q` e `results`, enviado por `ContentSearch` quando recebe `trackContext`. Cliques de robôs identificados em `/api/affiliates/[slug]/go` redirecionam mas não são gravados. Dados confiáveis desde 19/12/2026 |
 
 | ID | SEO-001 — SEO, sitemap e páginas institucionais |
 |---|---|
@@ -342,7 +343,7 @@ Server Actions (`"use server"`): admin em [`src/lib/admin/actions/`](../src/lib/
 
 ## 4. Banco de dados (Supabase / PostgreSQL)
 
-**Origem:** migrações em [`supabase/migrations/`](../supabase/migrations/) (001–056; há dois arquivos com prefixo `037`). **Não há controle automático de migrações**: não existe `supabase/config.toml` nem histórico da CLI, e as migrações vêm sendo aplicadas manualmente pelo SQL Editor. Portanto, **o código das migrações não prova o estado do banco**. Divergência já observada: as políticas `Users can update own profile`/`Users can view own profile` estão no banco aplicadas ao papel `public`, enquanto a migração 001 usa `authenticated` (a 052 corrigiu em 03/11/2026).
+**Origem:** migrações em [`supabase/migrations/`](../supabase/migrations/) (001–057; há dois arquivos com prefixo `037`). **Não há controle automático de migrações**: não existe `supabase/config.toml` nem histórico da CLI, e as migrações vêm sendo aplicadas manualmente pelo SQL Editor. Portanto, **o código das migrações não prova o estado do banco**. Divergência já observada: as políticas `Users can update own profile`/`Users can view own profile` estão no banco aplicadas ao papel `public`, enquanto a migração 001 usa `authenticated` (a 052 corrigiu em 03/11/2026).
 
 ### Tabelas (36 nas migrações; todas com RLS habilitada no SQL)
 
@@ -355,7 +356,7 @@ Server Actions (`"use server"`): admin em [`src/lib/admin/actions/`](../src/lib/
 | Leads/CRM | `newsletter_leads`, `newsletter_subscribers`, `lead_interactions`, `lead_automation_runs` | 009, 012, 028 |
 | Afiliados/marketplace | `affiliate_links`, `affiliate_clicks`, `marketplace_products` | 008, 011, 024 |
 | Comunicação | `whatsapp_templates`, `whatsapp_messages`, `whatsapp_automation_runs` | 031 |
-| Analytics/config | `analytics_events`, `marketing_settings` | 013, 050 |
+| Analytics/config | `analytics_events`, `marketing_settings` | 013, 050, 057 |
 
 Relacionamentos principais: quase todas as tabelas de usuário têm `user_id → auth.users(id)`; `payments` e `subscriptions` ligam-se por `user_id` e `external_reference`/`mercadopago_preapproval_id`; `affiliate_clicks.affiliate_id → affiliate_links(id)`; `marketplace_products.affiliate_slug`/`library_slug` referenciam por slug (sem chave estrangeira).
 
@@ -405,6 +406,6 @@ Não há testes automatizados (unitários, integração ou E2E).
 - **Receitas em vídeo (/receitas):** lista em [`src/lib/data/recipes.ts`](../src/lib/data/recipes.ts) (12 vídeos do canal oficial Panelinha/Rita Lobo, só incorporados, com crédito e texto próprio). O player carrega só no clique, pelo youtube-nocookie.com ([`YouTubeEmbed`](../src/components/recipes/YouTubeEmbed.tsx)). Para incluir receita, acrescente um item no arquivo.
 - **PDF premium (T-06):** bucket privado `cms-pdfs-premium`; `ebooks.pdf_url` guarda `premium-pdf:<caminho>`; o link é assinado no servidor ([`src/lib/storage/premium-pdf.ts`](../src/lib/storage/premium-pdf.ts)). PDFs gratuitos: `cms-pdfs` (público) ou `public/materiais/`.
 - **Conteúdo premium (T-05):** listagens, cards, favoritos, histórico e sitemap leem as views `*_public` (corpo vazio nas linhas premium). Só a página de detalhe de um item premium lê a tabela, e o banco só devolve a linha para assinante ou admin. Nova consulta pública de conteúdo deve usar a view; ler a tabela só quando precisar do corpo.
-- Há dois arquivos de migração com prefixo `037` (`037_phase_6_1_pricing.sql` e `037_seed_seo_articles_71a.sql`). Manter; numerar as próximas a partir de `057`.
+- Há dois arquivos de migração com prefixo `037` (`037_phase_6_1_pricing.sql` e `037_seed_seo_articles_71a.sql`). Manter; numerar as próximas a partir de `058`.
 - `README.md` e `docs/PROJECT_STATUS.md` descrevem `middleware.ts`; no Next 16 o arquivo é [`src/proxy.ts`](../src/proxy.ts).
 - Diretórios com nomes próximos (`recommendations` × `recommendation-engine`, `protocols` × `protocol-library` × `intelligent-protocols`, `email` × `email-automation` × `brevo`) poderiam ser consolidados no futuro, sem urgência.

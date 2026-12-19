@@ -53,6 +53,38 @@ async function logCaptureInteractions(
  * Dispara automação de e-mail para um lead capturado ou reengajado.
  * Persiste run, interações e prepara steps com delay.
  */
+const NO_SEQUENCE_ID = "sem-sequencia";
+
+/** Envia o contato ao ESP (Brevo) e registra o resultado no histórico do lead. */
+async function syncLeadAndRecord(
+  lead: LeadAutomationPayload & { leadId: string },
+  sequenceId: string,
+) {
+  const providerResult = await syncLeadToProviders(lead, sequenceId);
+
+  if (providerResult.provider) {
+    await updateLeadEspSync(lead.email, {
+      provider: providerResult.provider,
+      externalId: providerResult.externalId ?? null,
+      syncError: providerResult.skipped ? providerResult.reason ?? null : null,
+    });
+
+    await recordLeadInteraction({
+      leadId: lead.leadId,
+      eventType: providerResult.skipped ? "esp_sync_failed" : "esp_synced",
+      title: providerResult.skipped ? "Sync ESP pendente" : "Contato sincronizado no ESP",
+      description: providerResult.reason,
+      metadata: {
+        provider: providerResult.provider,
+        externalId: providerResult.externalId,
+        sequenceId,
+      },
+    });
+  }
+
+  return providerResult;
+}
+
 export async function triggerLeadAutomation(
   lead: LeadAutomationPayload & {
     leadId: string;
@@ -70,7 +102,15 @@ export async function triggerLeadAutomation(
 
   const sequence = getSequenceForLead(lead.interest, lead.leadScore, lead.source);
   if (!sequence) {
-    return { ok: true, skipped: true, reason: "Nenhuma sequência para este perfil." };
+    // Sem sequência no site para este perfil (ex.: brinde do cardápio, lead
+    // morno): o contato ainda vai para o Brevo, onde ficam as automações.
+    const synced = await syncLeadAndRecord(lead, NO_SEQUENCE_ID);
+    return {
+      ok: true,
+      skipped: true,
+      reason: "Nenhuma sequência para este perfil; contato enviado ao ESP.",
+      provider: synced.provider,
+    };
   }
 
   const firstStep = sequence.steps[0];
@@ -124,27 +164,7 @@ export async function triggerLeadAutomation(
     }
   }
 
-  const providerResult = await syncLeadToProviders(lead, sequence.id);
-
-  if (providerResult.provider) {
-    await updateLeadEspSync(lead.email, {
-      provider: providerResult.provider,
-      externalId: providerResult.externalId ?? null,
-      syncError: providerResult.skipped ? providerResult.reason ?? null : null,
-    });
-
-    await recordLeadInteraction({
-      leadId: lead.leadId,
-      eventType: providerResult.skipped ? "esp_sync_failed" : "esp_synced",
-      title: providerResult.skipped ? "Sync ESP pendente" : "Contato sincronizado no ESP",
-      description: providerResult.reason,
-      metadata: {
-        provider: providerResult.provider,
-        externalId: providerResult.externalId,
-        sequenceId: sequence.id,
-      },
-    });
-  }
+  const providerResult = await syncLeadAndRecord(lead, sequence.id);
 
   return {
     ok: true,

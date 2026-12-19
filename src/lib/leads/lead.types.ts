@@ -12,7 +12,8 @@ export type LeadSource =
   | "lp-sono"
   | "artigo"
   | "protocolo"
-  | "lista-vip-lancamento";
+  | "lista-vip-lancamento"
+  | "cardapio-economico";
 
 export type LeadInterestId =
   | "hidratacao"

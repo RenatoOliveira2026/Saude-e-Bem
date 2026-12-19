@@ -7,6 +7,7 @@ export const routes = {
   protocolosFavoritos: "/clube/favoritos",
   ferramentas: "/ferramentas",
   receitas: "/receitas",
+  cardapioEconomico: "/cardapio-economico",
   biblioteca: "/biblioteca",
   recomendados: "/recomendados",
   marketplace: "/marketplace",

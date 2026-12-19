@@ -17,6 +17,7 @@ import {
 } from "@/lib/leads/lead.validate";
 import { normalizeWhatsAppPhone } from "@/lib/whatsapp/phone";
 import { startWhatsAppAutomation } from "@/lib/whatsapp/automation.service";
+import { getLeadMaterial } from "@/lib/leads/materials";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -34,10 +35,12 @@ function thankYouUrl(
   existing: boolean,
   interest: string,
   score: string,
+  material?: string,
 ): string {
   const params = new URLSearchParams({ source, type: "lead", score });
   if (interest) params.set("interest", interest);
   if (existing) params.set("existing", "1");
+  if (material) params.set("material", material);
   return `${routes.obrigado}?${params.toString()}`;
 }
 
@@ -55,6 +58,7 @@ const sourcePages: Record<LeadSource, string> = {
   artigo: routes.blog,
   protocolo: routes.protocolos,
   "lista-vip-lancamento": routes.lancamento,
+  "cardapio-economico": routes.cardapioEconomico,
 };
 
 function buildContentContext(formData: FormData) {
@@ -194,5 +198,7 @@ export async function saveLeadAction(
     }
   }
 
-  redirect(thankYouUrl(source, isExisting, interest, finalScore));
+  const contentSlug = getString(formData, "content_slug");
+  const material = getLeadMaterial(contentSlug) ? contentSlug : undefined;
+  redirect(thankYouUrl(source, isExisting, interest, finalScore, material));
 }

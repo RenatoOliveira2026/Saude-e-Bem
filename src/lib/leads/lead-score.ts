@@ -34,6 +34,7 @@ export function computeLeadScore(input: LeadScoreInput): LeadScoreId {
 
   if (source === "assinar" || source === "lista-vip-lancamento") return "muito_quente";
   if (source.startsWith("lp-")) return "quente";
+  if (source === "cardapio-economico") return "morno";
   if (source === "artigo" || source === "protocolo") return "quente";
   if (source === "biblioteca" && hasContentContext) return "quente";
   if (source === "blog" || source === "biblioteca" || source === "minha-saude") {

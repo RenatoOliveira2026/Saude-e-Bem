@@ -51,7 +51,12 @@ export function BlogListing({ articles, featured }: BlogListingProps) {
       )}
       <Section background="white">
         <Container className="space-y-6">
-          <ContentSearch value={query} onChange={setQuery} />
+          <ContentSearch
+            value={query}
+            onChange={setQuery}
+            trackContext="blog"
+            resultsCount={filtered.length}
+          />
           <CategoryFilter
             categories={blogCategories}
             active={active}

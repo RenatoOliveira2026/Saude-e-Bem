@@ -1,4 +1,5 @@
 import { trackEvent } from "@/lib/analytics/track-event";
+import { isBotUserAgent } from "@/lib/analytics/visitor";
 import { resolveAffiliateUrl } from "@/lib/affiliates/mappers";
 import { isPlaceholderAffiliateUrl } from "@/lib/affiliates/placeholder";
 import { isValidPublicSlug, notFoundSeoHeaders } from "@/lib/seo/slug";
@@ -47,11 +48,18 @@ export async function GET(request: Request, context: RouteContext) {
     });
   }
 
+  // Robôs identificados seguem para o produto, mas não contam como clique.
+  // (O painel de acessos ainda separa robôs que se disfarçam de navegador.)
+  const userAgent = request.headers.get("user-agent");
+  if (isBotUserAgent(userAgent)) {
+    return NextResponse.redirect(destination);
+  }
+
   await recordAffiliateClick({
     affiliateId: data.id,
     sourcePage,
     sourceType,
-    userAgent: request.headers.get("user-agent"),
+    userAgent,
     referrer: request.headers.get("referer"),
   });
 

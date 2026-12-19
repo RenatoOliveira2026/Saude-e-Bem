@@ -65,6 +65,8 @@ export function RecomendadosListing({ links }: RecomendadosListingProps) {
           onChange={setQuery}
           placeholder="Buscar por nome do produto ou marca…"
           className="flex-1"
+          trackContext="recomendados"
+          resultsCount={filtered.length}
         />
         <div className="flex flex-col gap-3 sm:flex-row">
           <select

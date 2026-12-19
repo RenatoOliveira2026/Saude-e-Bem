@@ -83,6 +83,8 @@ export function ProtocolLibraryListing({
             value={query}
             onChange={setQuery}
             placeholder="Buscar por título, objetivo ou categoria…"
+            trackContext="protocolos"
+            resultsCount={filtered.length}
           />
           <CategoryFilter
             categories={protocolLibraryFilterCategories}

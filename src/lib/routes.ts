@@ -89,6 +89,7 @@ export const adminRoutes = {
   leadsExport: "/api/admin/leads/export",
   leadsSubscribersExport: "/api/admin/newsletter/export",
   analytics: "/admin/analytics",
+  acessos: "/admin/acessos",
   crescimento: "/admin/crescimento",
   recomendacoes: "/admin/recomendacoes",
   conteudos: "/admin/conteudos",

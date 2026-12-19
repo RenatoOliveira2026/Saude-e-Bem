@@ -1,4 +1,6 @@
 import { CrossLinks, PageCta } from "@/components/pages";
+import Link from "next/link";
+import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/layout/PageHero";
 import { RecipesListing } from "@/components/recipes";
 import { JsonLdScript } from "@/components/seo/JsonLd";
@@ -36,6 +38,24 @@ export default function ReceitasPage() {
         title={TITLE}
         description={DESCRIPTION}
       />
+      <Container className="pt-8">
+        <Link
+          href={routes.cardapioEconomico}
+          className="flex flex-col items-start gap-3 rounded-2xl border border-gold/40 bg-gold-muted/40 p-5 transition hover:bg-gold-muted sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="block font-heading text-lg font-semibold text-forest">
+              Grátis: Cardápio Econômico de 7 Dias
+            </span>
+            <span className="text-sm text-muted">
+              Cardápio da semana com estas receitas, lista de compras e cerca de R$ 11 por dia.
+            </span>
+          </span>
+          <span className="inline-flex h-10 shrink-0 items-center rounded-full bg-gold px-5 font-heading text-sm font-semibold text-white">
+            Baixar o PDF
+          </span>
+        </Link>
+      </Container>
       <RecipesListing recipes={recipes} categories={RECIPE_CATEGORIES} />
       <p className="mx-auto max-w-3xl px-4 pb-10 text-center text-xs text-muted">
         Vídeos do canal oficial{" "}

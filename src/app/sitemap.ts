@@ -19,6 +19,7 @@ const STATIC_SITEMAP_PATHS = [
   routes.protocolos,
   routes.ferramentas,
   routes.receitas,
+  routes.cardapioEconomico,
   routes.recomendados,
   routes.clube,
   routes.assinar,

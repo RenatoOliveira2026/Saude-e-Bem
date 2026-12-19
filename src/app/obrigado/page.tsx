@@ -18,6 +18,7 @@ import {
   NEWSLETTER_SOURCE_LABELS,
   parseNewsletterSource,
 } from "@/lib/newsletter/sources";
+import { getLeadMaterial } from "@/lib/leads/materials";
 import { routes } from "@/lib/routes";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -35,6 +36,7 @@ interface ObrigadoPageProps {
     type?: string;
     interest?: string;
     score?: string;
+    material?: string;
   }>;
 }
 
@@ -56,7 +58,12 @@ export default async function ObrigadoPage({ searchParams }: ObrigadoPageProps) 
       ? LEAD_SCORE_LABELS[params.score as LeadScoreId]
       : null;
 
-  const heading = existing ? LEAD_MESSAGES.existing : LEAD_MESSAGES.success;
+  const material = isLeadFlow ? getLeadMaterial(params.material) : null;
+  const heading = material
+    ? "Seu material está pronto"
+    : existing
+      ? LEAD_MESSAGES.existing
+      : LEAD_MESSAGES.success;
 
   const description = existing
     ? "Este e-mail já está na nossa base. Em breve você continuará recebendo conteúdos alinhados ao seu interesse."
@@ -79,7 +86,18 @@ export default async function ObrigadoPage({ searchParams }: ObrigadoPageProps) 
         <h1 className="mt-8 max-w-xl font-heading text-3xl font-semibold leading-snug text-forest text-pretty md:text-4xl">
           {heading}
         </h1>
-        <p className="mt-4 max-w-lg text-muted leading-relaxed text-pretty">{description}</p>
+        <p className="mt-4 max-w-lg text-muted leading-relaxed text-pretty">
+          {material ? material.description : description}
+        </p>
+        {material && (
+          <a
+            href={material.file}
+            download
+            className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-gold px-8 font-heading font-semibold text-white shadow-soft hover:bg-gold-light"
+          >
+            Baixar {material.title} (PDF)
+          </a>
+        )}
         <p className="mt-2 text-sm text-muted-light">
           Origem: {sourceLabel}
           {interestLabel ? ` · Interesse: ${interestLabel}` : ""}

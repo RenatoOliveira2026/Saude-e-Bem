@@ -245,10 +245,11 @@ Identificadores estáveis. Não renomeie; ao criar módulo novo, use o próximo 
 
 | ID | LEADS-001 — Newsletter, captação e landing pages |
 |---|---|
-| Rotas | Formulários em várias páginas; `/obrigado`, `/obrigado-newsletter`, `/lp-emagrecimento`, `/lp-hidratacao`, `/lp-longevidade`, `/lp-sono`, `/lancamento`. Admin: `/admin/newsletter`, `/admin/leads`, `/admin/leads/[id]`; exports `/api/admin/newsletter/export`, `/api/admin/leads/export` |
+| Rotas | Formulários em várias páginas; `/obrigado`, `/obrigado-newsletter`, `/lp-emagrecimento`, `/lp-hidratacao`, `/lp-longevidade`, `/lp-sono`, `/lancamento`, `/cardapio-economico` (brinde em PDF). Admin: `/admin/newsletter`, `/admin/leads`, `/admin/leads/[id]`; exports `/api/admin/newsletter/export`, `/api/admin/leads/export` |
 | Arquivos | [`src/lib/actions/newsletter.actions.ts`](../src/lib/actions/newsletter.actions.ts), [`src/lib/leads/`](../src/lib/leads/), [`src/lib/newsletter/`](../src/lib/newsletter/), [`src/lib/conversion/`](../src/lib/conversion/), [`src/components/leads/`](../src/components/leads/), [`src/components/newsletter/`](../src/components/newsletter/) |
 | Tabelas/funções | `newsletter_subscribers`, `newsletter_leads`, `capture_newsletter_lead()` |
 | Permissões | Captura pública (sem limite de taxa); listas e exports só admin |
+| Brindes em PDF | Arquivo em `public/materiais/`, cadastrado em [`src/lib/leads/materials.ts`](../src/lib/leads/materials.ts). O formulário manda `content_slug`; se o slug estiver na lista, `/obrigado?material=<slug>` mostra o botão de download. Cardápio Econômico: dados da página em `src/lib/data/cardapio-economico.ts` (atualizar junto com o PDF) |
 
 | ID | LEADS-002 — CRM, automação de e-mail e Brevo |
 |---|---|

@@ -95,6 +95,10 @@ const defaults: Record<
     description:
       "Prioridade no acesso, condições especiais e materiais exclusivos antes do público geral.",
     variant: "forest",
+  },  "cardapio-economico": {
+    title: "Baixe grátis o Cardápio Econômico de 7 Dias",
+    description: "Cardápio da semana, lista de compras com custos e receitas em vídeo.",
+    variant: "light",
   },
 };
 

@@ -24,6 +24,7 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   artigo: "Artigo",
   protocolo: "Protocolo",
   "lista-vip-lancamento": "Lista VIP — Lançamento",
+  "cardapio-economico": "Cardápio Econômico (PDF)",
 };
 
 export function isLeadSource(value: string): value is LeadSource {

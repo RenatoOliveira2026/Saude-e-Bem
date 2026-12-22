@@ -1,5 +1,6 @@
 /**
- * Receitas em vídeo (seção /receitas).
+ * Receitas da seção /receitas: em vídeo (Panelinha) ou escritas (com foto
+ * própria e crédito da fonte da receita).
  *
  * Os vídeos são do canal oficial do Panelinha (Rita Lobo) no YouTube e são
  * apenas INCORPORADOS (player do YouTube, sem baixar nem republicar o vídeo):
@@ -14,6 +15,8 @@
 export interface RecipeSource {
   name: string;
   channelUrl: string;
+  /** "video" (canal do YouTube) ou "receita" (publicação de onde veio a receita). */
+  kind?: "video" | "receita";
 }
 
 export type RecipeCategory =
@@ -21,7 +24,8 @@ export type RecipeCategory =
   | "Legumes e verduras"
   | "Sopas"
   | "Proteínas"
-  | "Aproveitamento";
+  | "Aproveitamento"
+  | "Lanches";
 
 export interface RecipeLink {
   label: string;
@@ -31,7 +35,18 @@ export interface RecipeLink {
 export interface Recipe {
   slug: string;
   title: string;
-  youtubeId: string;
+  /** Receitas em vídeo. Receitas escritas usam imageUrl, ingredients e steps. */
+  youtubeId?: string;
+  /** Foto da receita escrita (arquivo em /public ou URL). */
+  imageUrl?: string;
+  imageAlt?: string;
+  imageCredit?: string;
+  ingredients?: string[];
+  steps?: string[];
+  /** Ex.: "cerca de 12 bolinhos". */
+  yield?: string;
+  /** Tempo total em minutos (para o card e o JSON-LD). */
+  totalMinutes?: number;
   category: RecipeCategory;
   /** Uma frase para cards e SEO. */
   summary: string;
@@ -54,7 +69,14 @@ export const RECIPE_CATEGORIES: RecipeCategory[] = [
   "Sopas",
   "Proteínas",
   "Aproveitamento",
+  "Lanches",
 ];
+
+export const EMBRAPA_HORTALICAS: RecipeSource = {
+  name: "Embrapa Hortaliças (Milza Moreira Lana), folheto “Hortaliça não é só salada: bolo”",
+  channelUrl: "https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/1126852",
+  kind: "receita",
+};
 
 export const recipes: Recipe[] = [
   {
@@ -274,6 +296,47 @@ export const recipes: Recipe[] = [
     ],
     source: PANELINHA,
   },
+  {
+    slug: "bolinho-de-beterraba-com-laranja",
+    title: "Bolinho de beterraba com laranja",
+    imageUrl: "/receitas/bolinho-de-beterraba-com-laranja.jpg",
+    imageAlt: "Bolinhos de beterraba cor-de-rosa num prato com pano verde e uma laranja ao lado",
+    imageCredit: "Imagem: Saúde & Bem",
+    category: "Lanches",
+    yield: "cerca de 12 bolinhos",
+    totalMinutes: 45,
+    summary:
+      "Bolinho fofinho que junta fruta e hortaliça: beterraba ralada, suco de laranja e açúcar mascavo, ótimo para o lanche da tarde.",
+    ingredients: [
+      "1 xícara (chá) de suco de laranja",
+      "1 xícara (chá) de beterraba ralada no ralo grosso",
+      "½ xícara (chá) de óleo vegetal (milho ou girassol)",
+      "½ xícara (chá) de açúcar mascavo claro",
+      "3 xícaras (chá) de farinha de trigo",
+      "1 colher (sopa) de fermento em pó",
+      "½ colher (chá) de bicarbonato de sódio",
+      "2 ovos, com gemas e claras separadas",
+      "Pedaços de chocolate meio amargo (opcional)",
+    ],
+    steps: [
+      "No liquidificador, bata o suco de laranja, a beterraba, o óleo, as gemas, o açúcar mascavo e 1 xícara da farinha até ficar liso.",
+      "Numa tigela, misture o restante da farinha com o fermento e o bicarbonato. Junte a mistura do liquidificador e mexa até a massa ficar homogênea.",
+      "Bata as claras em neve e incorpore à massa com cuidado, sem bater, para o bolinho ficar fofo.",
+      "Distribua em forminhas de muffin (ou numa forma de bolo untada). Se quiser, coloque um pedacinho de chocolate em cima de cada um.",
+      "Asse em forno médio (160 °C a 180 °C) por 25 a 30 minutos, até o palito sair limpo.",
+    ],
+    whyHealthy: [
+      "A beterraba entra crua e ralada na massa, levando fibras, cor natural e sabor suave, sem corante.",
+      "O suco de laranja substitui o leite e dá umidade e um aroma cítrico que combina com a beterraba.",
+      "É uma forma fácil de colocar hortaliça no lanche, inclusive das crianças, que costumam adorar a cor.",
+    ],
+    tip: "Para mais fibras, troque 1 xícara da farinha branca por farinha de trigo integral. Os bolinhos congelam bem por até 1 mês.",
+    related: [
+      { label: "Cardápio Econômico de 7 dias (grátis)", href: "/cardapio-economico" },
+      { label: "Legumes assados", href: "/receitas/legumes-assados" },
+    ],
+    source: EMBRAPA_HORTALICAS,
+  },
 ];
 
 export function getRecipes(): Recipe[] {
@@ -286,6 +349,12 @@ export function getRecipeBySlug(slug: string): Recipe | undefined {
 
 export function getRecipeSlugs(): string[] {
   return recipes.map((recipe) => recipe.slug);
+}
+
+/** Imagem do card e das redes: foto própria ou miniatura do vídeo. */
+export function recipeImage(recipe: Recipe): string | undefined {
+  if (recipe.imageUrl) return recipe.imageUrl;
+  return recipe.youtubeId ? youtubeThumbnail(recipe.youtubeId) : undefined;
 }
 
 export function youtubeThumbnail(id: string): string {

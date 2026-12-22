@@ -337,6 +337,46 @@ export const recipes: Recipe[] = [
     ],
     source: EMBRAPA_HORTALICAS,
   },
+  {
+    slug: "bolo-de-cenoura-simples",
+    title: "Bolo de cenoura simples com passas",
+    imageUrl: "/receitas/bolo-de-cenoura-simples.jpg",
+    imageAlt: "Pedaços de bolo de cenoura caseiro, sem cobertura, com cenouras ao lado",
+    imageCredit: "Imagem: Saúde & Bem",
+    category: "Lanches",
+    yield: "1 forma média (cerca de 12 pedaços)",
+    totalMinutes: 50,
+    summary:
+      "Bolo de cenoura caseiro, sem cobertura, com passas e óleo de girassol. Sete ingredientes, uma tigela e nada de liquidificador.",
+    ingredients: [
+      "250 g de farinha de trigo (cerca de 2 xícaras)",
+      "150 g de açúcar (cerca de ¾ de xícara)",
+      "2 colheres (sopa) de fermento em pó",
+      "200 g de cenoura ralada no ralo grosso (cerca de 2 cenouras médias)",
+      "100 g de uvas-passas",
+      "150 ml de óleo de girassol",
+      "2 ovos levemente batidos",
+      "½ xícara de nozes ou castanhas de caju picadas (opcional)",
+    ],
+    steps: [
+      "Numa tigela, misture a farinha, o açúcar e o fermento.",
+      "Junte a cenoura ralada e as passas e misture até ficarem cobertas pela farinha.",
+      "À parte, bata os ovos com o óleo só para misturar e despeje sobre os secos. Mexa com uma espátula até a massa ficar úmida por igual.",
+      "Se quiser, acrescente as nozes ou castanhas picadas.",
+      "Coloque numa forma média untada e enfarinhada e asse em forno médio (160 °C a 180 °C) por 35 a 40 minutos, até o palito sair limpo.",
+    ],
+    whyHealthy: [
+      "A cenoura vai ralada grossa, em pedacinhos: dá umidade, cor e fibras, sem precisar de leite nem de manteiga.",
+      "As passas adoçam naturalmente, então a receita leva menos açúcar do que um bolo de cenoura comum com cobertura.",
+      "Com nozes ou castanhas, o lanche ganha gorduras boas e fica mais saciante.",
+    ],
+    tip: "Sem cobertura de chocolate ele já é gostoso. Se quiser enfeitar, polvilhe um pouco de açúcar ou canela por cima depois de frio.",
+    related: [
+      { label: "Cardápio Econômico de 7 dias (grátis)", href: "/cardapio-economico" },
+      { label: "Bolinho de beterraba com laranja", href: "/receitas/bolinho-de-beterraba-com-laranja" },
+    ],
+    source: EMBRAPA_HORTALICAS,
+  },
 ];
 
 export function getRecipes(): Recipe[] {

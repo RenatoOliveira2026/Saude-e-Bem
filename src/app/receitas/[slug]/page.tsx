@@ -266,7 +266,7 @@ function LeadMagnetBox() {
         </p>
         <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
           Café, almoço, lanche e jantar com comida de verdade por cerca de R$ 11 por dia, com lista de
-          compras e receitas. Receba o PDF no seu e-mail.
+          compras e receitas. Deixe seu e-mail e baixe o PDF na hora.
         </p>
       </div>
       <Button href={routes.cardapioEconomico} size="lg" className="shrink-0">
